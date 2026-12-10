@@ -1,0 +1,16 @@
+{
+  "environments": [
+    {
+      "name": "dev",
+      "project": "alpha-dev-80ca",
+      "projectNumber": "943952667438",
+      "region": "us-central1",
+      "stateBucket": "alpha-dev-80ca-pulumi-state",
+      "workloadIdentityProvider": "projects/943952667438/locations/global/workloadIdentityPools/github/providers/github-pers-toto",
+      "deployers": {
+        "api": "api-deployer@alpha-dev-80ca.iam.gserviceaccount.com",
+        "web": "web-deployer@alpha-dev-80ca.iam.gserviceaccount.com"
+      }
+    }
+  ]
+}

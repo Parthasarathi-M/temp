@@ -1,0 +1,5 @@
+{
+  "name": "pers-toto",
+  "private": true,
+  "workspaces": ["apps/*", "packages/*"]
+}
