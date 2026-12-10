@@ -13,14 +13,16 @@ export interface HttpServerOptions {
   readonly hostname?: string;
 }
 
-export const startHttpServer = (deps: HttpServerDeps, options: HttpServerOptions): Server<undefined> =>
-  Bun.serve({
+// Firebase Hosting and the dev proxy forward /api/** with the full path, so every route is
+// also served under /api. /health stays unprefixed for the Cloud Run startup probe.
+export const startHttpServer = (deps: HttpServerDeps, options: HttpServerOptions): Server<undefined> => {
+  const routes = { ...healthRoutes(deps.getHealth), ...noteRoutes(deps) };
+  const apiRoutes = Object.fromEntries(Object.entries(routes).map(([path, handler]) => [`/api${path}`, handler]));
+  return Bun.serve({
     port: options.port,
     hostname: options.hostname ?? "0.0.0.0",
-    routes: {
-      ...healthRoutes(deps.getHealth),
-      ...noteRoutes(deps),
-    },
+    routes: { ...routes, ...apiRoutes },
     fetch: () => errorResponse(404, "NOT_FOUND", "route not found"),
     error: toErrorResponse,
   });
+};

@@ -40,6 +40,14 @@ const postNote = (body: unknown): Promise<Response> =>
   });
 
 describe("HTTP adapter", () => {
+  test("GET /api/health answers like GET /health, and notes are served under /api", async () => {
+    const direct = await fetch(url("/health"));
+    const prefixed = await fetch(url("/api/health"));
+    expect(prefixed.status).toBe(direct.status);
+    expect(await prefixed.json()).toEqual(await direct.json());
+    expect((await fetch(url("/api/notes"))).status).toBe(200);
+  });
+
   test("GET /health returns 200 when healthy and 503 when degraded", async () => {
     probe.reachable = true;
     expect((await fetch(url("/health"))).status).toBe(200);

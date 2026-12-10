@@ -1,0 +1,170 @@
+name: deploy
+
+# Builds and deploys every app to dev. Signs in to GCP as each app's deployer service account
+# through Workload Identity Federation (OIDC): no key. The provider and deployers come from
+# infra/oidc/github-oidc.json.
+
+on:
+  push:
+    branches: [main, 'hadp/**'] # hadp/** lets the run's branch prove the pipeline before it merges
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-dev
+  cancel-in-progress: false
+
+jobs:
+  build-api:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: app
+          POSTGRES_PASSWORD: app
+          POSTGRES_DB: api_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U app -d api_test"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 15
+    env:
+      DATABASE_URL: postgres://app:app@localhost:5432/api_test
+    defaults:
+      run:
+        working-directory: apps/api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bun run typecheck
+      - run: bun run lint
+      - run: bun run test:unit
+      - run: bun run test:integration
+      - run: bun run test:e2e
+
+  build-web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with: { bun-version-file: apps/web/package.json }
+      - uses: actions/setup-node@v4
+        with: { node-version-file: apps/web/.nvmrc }
+      - run: bun install --frozen-lockfile
+      - run: bun run typecheck
+      - run: bun run lint
+      - run: bun run format:check
+      - run: bun run knip
+      - run: bun run test:unit
+      - run: bun run build
+      - run: cd infra && bun install --frozen-lockfile && bun run typecheck
+
+  deploy-api:
+    needs: build-api
+    runs-on: ubuntu-latest
+    environment: dev
+    permissions:
+      contents: read
+      id-token: write # only the deploy jobs mint an OIDC token
+    env:
+      PULUMI_SKIP_UPDATE_CHECK: 'true'
+    defaults:
+      run:
+        working-directory: apps/api/infra
+    steps:
+      - uses: actions/checkout@v4
+      - id: oidc
+        working-directory: .
+        run: |
+          echo "provider=$(jq -er .environments[0].workloadIdentityProvider infra/oidc/github-oidc.json)" >> "$GITHUB_OUTPUT"
+          echo "service_account=$(jq -er '.environments[0].deployers["api"]' infra/oidc/github-oidc.json)" >> "$GITHUB_OUTPUT"
+          echo "region=$(jq -er .environments[0].region infra/oidc/github-oidc.json)" >> "$GITHUB_OUTPUT"
+      - uses: oven-sh/setup-bun@v2
+        with: { bun-version-file: apps/api/package.json }
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ steps.oidc.outputs.provider }}
+          service_account: ${{ steps.oidc.outputs.service_account }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - uses: docker/setup-buildx-action@v3
+      - name: Install Pulumi
+        run: |
+          curl -fsSL https://get.pulumi.com | sh
+          echo "$HOME/.pulumi/bin" >> "$GITHUB_PATH"
+      - run: bun install --frozen-lockfile
+      - run: bun run deploy --stack dev
+      - name: Record
+        env:
+          REGION: ${{ steps.oidc.outputs.region }}
+        run: |
+          url=$(pulumi stack output url --stack dev)
+          image=$(pulumi stack output imageRef --stack dev 2>/dev/null || echo none)
+          revision=$(gcloud run services list --region "$REGION" --filter="status.url=$url" \
+            --format='value(status.latestReadyRevisionName)' 2>/dev/null)
+          line="DEPLOYED app=api url=$url image=$image revision=${revision:-none}"
+          echo "$line"; echo "$line" >> "$GITHUB_STEP_SUMMARY"
+
+  deploy-web:
+    needs: [build-web, deploy-api] # the Cloud Run service must exist before Hosting rewrites to it
+    runs-on: ubuntu-latest
+    environment: dev
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      PULUMI_SKIP_UPDATE_CHECK: 'true'
+    defaults:
+      run:
+        working-directory: apps/web/infra
+    steps:
+      - uses: actions/checkout@v4
+      - id: oidc
+        working-directory: .
+        run: |
+          echo "provider=$(jq -er .environments[0].workloadIdentityProvider infra/oidc/github-oidc.json)" >> "$GITHUB_OUTPUT"
+          echo "service_account=$(jq -er '.environments[0].deployers["web"]' infra/oidc/github-oidc.json)" >> "$GITHUB_OUTPUT"
+          echo "region=$(jq -er .environments[0].region infra/oidc/github-oidc.json)" >> "$GITHUB_OUTPUT"
+      - uses: oven-sh/setup-bun@v2
+        with: { bun-version-file: apps/web/package.json }
+      - uses: actions/setup-node@v4
+        with: { node-version-file: apps/web/.nvmrc }
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ steps.oidc.outputs.provider }}
+          service_account: ${{ steps.oidc.outputs.service_account }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Install Pulumi
+        run: |
+          curl -fsSL https://get.pulumi.com | sh
+          echo "$HOME/.pulumi/bin" >> "$GITHUB_PATH"
+      - run: bun install --frozen-lockfile
+        working-directory: apps/web
+      - run: bun install --frozen-lockfile
+      - run: bun run deploy --stack dev
+      - name: Record
+        run: |
+          url=$(pulumi stack output url --stack dev)
+          build=$(pulumi stack output releasedBuild --stack dev 2>/dev/null || echo none)
+          line="DEPLOYED app=web url=$url image=none revision=$build"
+          echo "$line"; echo "$line" >> "$GITHUB_STEP_SUMMARY"
+      - name: Check the frontend reaches the backend
+        run: |
+          url=$(pulumi stack output url --stack dev)
+          for i in $(seq 1 12); do # a new release and revision can take a minute or two to serve
+            code=$(curl -s -o /tmp/health.json -w '%{http_code}' "$url/api/health" || echo 000)
+            [ "$code" = 200 ] && jq -e '.status == "ok"' /tmp/health.json >/dev/null && break
+            sleep 10
+          done
+          line="WIRED frontend=web backend=api url=$url/api/health status=$code"
+          echo "$line"; echo "$line" >> "$GITHUB_STEP_SUMMARY"
+          [ "$code" = 200 ] && jq -e '.status == "ok"' /tmp/health.json >/dev/null \
+            || { echo "::error::$url/api/health answered $code: $(head -c 300 /tmp/health.json)"; exit 1; }
