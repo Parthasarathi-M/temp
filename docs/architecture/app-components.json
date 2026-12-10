@@ -1,0 +1,20 @@
+{
+  "components": [
+    {
+      "name": "web",
+      "type": "web-ui",
+      "folder": "apps/web",
+      "stack": { "standard": "frontend-react", "architecture": "feature-folders" },
+      "purpose": "The screens where the user adds, lists, completes, edits, deletes, dates, filters and searches tasks in a browser.",
+      "covers": ["FR-1", "FR-2", "FR-4", "FR-5", "FR-6", "FR-7", "FR-8", "FR-9", "FR-10", "FR-11", "FR-12", "FR-13", "FR-14", "FR-15", "FR-16", "FR-17", "FR-18", "FR-19"]
+    },
+    {
+      "name": "api",
+      "type": "backend-api",
+      "folder": "apps/api",
+      "stack": { "standard": "backend-ts", "architecture": "hexagonal" },
+      "purpose": "Holds the task rules (title validation, overdue and due-today by date) and stores tasks durably, served over HTTP.",
+      "covers": ["FR-1", "FR-2", "FR-3", "FR-4", "FR-5", "FR-6", "FR-8", "FR-9", "FR-10", "FR-11", "FR-12", "FR-13", "FR-14", "FR-17", "FR-18"]
+    }
+  ]
+}
