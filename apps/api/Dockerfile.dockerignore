@@ -1,0 +1,14 @@
+# Applies to this Dockerfile whether the context is the workspace root or this folder.
+**/node_modules
+**/infra
+**/dist
+**/coverage
+**/test
+**/e2e
+**/.github
+**/.git
+**/.env
+**/.env.*
+**/.copier-answers.yml
+**/*.md
+docs
