@@ -1,0 +1,20 @@
+{
+  "components": [
+    {
+      "name": "web",
+      "type": "web-ui",
+      "folder": "apps/web",
+      "stack": { "standard": "frontend-react", "architecture": "feature-folders" },
+      "reason": "web-ui allows only frontend-react with feature-folders. React 19 function components built with Vite render the task list, filters and search client-side, which fits AC-1 capture speed (add flow under 10 s, new task shown within 200 ms) and AC-3 glanceability (filter and search render within 200 ms for 1,000 tasks). React renders a title as text by default, which supports AC-4 (markup never run). The feature-folders rule that a feature never imports another feature keeps features independent, and vitest with an 80% coverage minimum supports AC-6 (a behaviour test per FR). Bun, eslint and prettier give the CI build, lint and test checks AC-6 requires, within its 10-minute budget.",
+      "traces": ["AC-1", "AC-3", "AC-4", "AC-6"]
+    },
+    {
+      "name": "api",
+      "type": "backend-api",
+      "folder": "apps/api",
+      "stack": { "standard": "backend-ts", "architecture": "hexagonal" },
+      "reason": "backend-api allows only backend-ts with hexagonal. The hexagonal rules keep src/domain pure and keep adapters out of src/application. That fits AC-6 (core logic has no I/O imports, enforced by a dependency-rule check) and AC-3 (a unit test fixes the clock to check due-today and overdue). Persistence sits behind a port, in the Drizzle-based template, so storing tasks durably across restarts (AC-2) is an adapter concern. The adapters stay out of validation, so title checks (empty, whitespace-only, over 200 characters) live in the domain and meet AC-4 at the edge. TypeScript on bun or node, served over HTTP, deploys to the dev environment (gcp, us-central1) and suits the HTTPS-only and uptime-probe targets of AC-7 and AC-5. It shares TypeScript, bun, eslint and prettier with the web component, with bun test and an 80% coverage minimum for AC-6.",
+      "traces": ["AC-2", "AC-3", "AC-4", "AC-5", "AC-6", "AC-7"]
+    }
+  ]
+}
