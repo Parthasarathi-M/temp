@@ -6,7 +6,7 @@
       "projectNumber": "<number of alpha-dev-80ca>",
       "region": "us-central1",
       "stateBucket": "alpha-dev-80ca-pulumi-state",
-      "workloadIdentityProvider": "projects/<number of alpha-dev-80ca>/locations/global/workloadIdentityPools/github/providers/github",
+      "workloadIdentityProvider": "projects/<number of alpha-dev-80ca>/locations/global/workloadIdentityPools/github/providers/github-pers-toto",
       "deployers": {
         "api": "api-deployer@alpha-dev-80ca.iam.gserviceaccount.com",
         "web": "web-deployer@alpha-dev-80ca.iam.gserviceaccount.com"
