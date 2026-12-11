@@ -1,6 +1,6 @@
 # Pers Toto
 
-> Drafted by the agent under the person's delegation ("fill whatever you want"). The person has not reviewed it and may correct it later.
+> Drafted by the agent; the person confirmed the vision and the platform, sign-in and export decisions on 2026-12-11.
 
 ## Problem
 
@@ -18,6 +18,10 @@ A simple personal todo application where the user adds tasks, sees them in one l
 
 The user can capture a task in under 10 seconds and finds what is due today at a glance. Measure: the user keeps using it for their daily list for four weeks.
 
+## Platform
+
+A responsive web application; mobile web is fine. Single user per deployment, with no sign-in.
+
 ## Out of scope
 
 - Teams, sharing and collaboration
@@ -25,10 +29,9 @@ The user can capture a task in under 10 seconds and finds what is due today at a
 - Recurring tasks
 - Native mobile apps
 - Integrations with calendars or other tools
+- Sign-in and accounts
+- Data export (for now)
 
 ## Open questions
 
-- Which platform: web only, or also mobile web?
-- Does the user need an account and sign-in, or is it single-user per deployment?
-- Should data be exportable?
-- Are the capabilities, success measure and out-of-scope list right? All were drafted by the agent.
+None open.
