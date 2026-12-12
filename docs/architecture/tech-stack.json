@@ -1,0 +1,33 @@
+{
+  "stacks": [
+    {
+      "component": "web",
+      "application_type": "web-ui",
+      "folder": "apps/web",
+      "standard": "frontend-react",
+      "standard_file": "cookbook/stack/frontend-react.yaml",
+      "architecture": "feature-folders",
+      "template": "cookbook/code_boilerplate_templates/frontend-react-vite-template",
+      "language": "typescript",
+      "framework": "react 19",
+      "tooling": {"package_manager": "bun", "build_tool": "vite", "lint": "eslint", "format": "prettier", "test": "vitest", "coverage_min": 80},
+      "reason": "It is the only stack web-ui allows. Feature folders keep sign-in and task screens independent, and vitest gives each FR a behaviour test (AC-6). The browser holds no secrets and calls the api over HTTPS only (AC-2).",
+      "characteristics": ["AC-2", "AC-3", "AC-6", "AC-7"]
+    },
+    {
+      "component": "api",
+      "application_type": "backend-api",
+      "folder": "apps/api",
+      "standard": "backend-ts",
+      "standard_file": "cookbook/stack/backend-ts.yaml",
+      "architecture": "hexagonal",
+      "template": "cookbook/code_boilerplate_templates/backend-ts-hex-drizzle-template",
+      "language": "typescript",
+      "runtime": "bun",
+      "tooling": {"package_manager": "bun", "lint": "eslint", "format": "prettier", "test": "bun test", "coverage_min": 80},
+      "database": {"standard": "database-postgresql", "standard_file": "cookbook/stack/database-postgresql.yaml", "engine": "postgresql", "migrations": "drizzle-kit"},
+      "reason": "It is the only stack backend-api allows. The pure domain holds the ownership rule and ports keep sign-in and storage at the edge, so access control is testable with two users and an anonymous caller (AC-1, AC-6). The template's drizzle persistence with PostgreSQL stores confirmed changes durably (AC-4), and migration-only schema changes keep it repeatable (AC-7).",
+      "characteristics": ["AC-1", "AC-2", "AC-3", "AC-4", "AC-5", "AC-6", "AC-7"]
+    }
+  ]
+}
