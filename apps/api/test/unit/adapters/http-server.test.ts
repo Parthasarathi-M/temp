@@ -40,6 +40,13 @@ const postNote = (body: unknown): Promise<Response> =>
   });
 
 describe("HTTP adapter", () => {
+  test("GET /api/health answers like GET /health", async () => {
+    probe.reachable = true;
+    const res = await fetch(url("/api/health"));
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ status: "ok" });
+  });
+
   test("GET /health returns 200 when healthy and 503 when degraded", async () => {
     probe.reachable = true;
     expect((await fetch(url("/health"))).status).toBe(200);

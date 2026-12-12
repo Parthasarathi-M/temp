@@ -1,0 +1,4 @@
+roles/browser
+roles/serviceusage.serviceUsageAdmin
+roles/firebase.admin
+roles/run.viewer
