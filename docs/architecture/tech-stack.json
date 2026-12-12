@@ -1,0 +1,20 @@
+{
+  "stacks": [
+    {
+      "component": "web",
+      "type": "web-ui",
+      "standard": "frontend-react",
+      "architecture": "feature-folders",
+      "folder": "apps/web",
+      "reason": "The only stack the web-ui type allows. React 19 with Vite and feature folders keeps the UI a small single deployable (AC-7), and function components with vitest at 80% coverage support the one-control-per-action goal and the scripted step count check (AC-4). Static assets served from one GCP region meet the 1 s p95 list load (AC-5) and 99.5% availability (AC-6)."
+    },
+    {
+      "component": "api",
+      "type": "backend-api",
+      "standard": "backend-ts",
+      "architecture": "hexagonal",
+      "folder": "apps/api",
+      "reason": "The only stack the backend-api type allows. The hexagonal layout keeps the per-person task rules in a pure domain and the sign-in check at one inbound edge, so isolation (AC-1) and authentication (AC-2) are testable without infrastructure. The persistence port allows a managed store with backups (AC-3), and one deployable on bun in us-central1 keeps cost and pipeline time low (AC-5, AC-7). Its template uses drizzle, so the data store is PostgreSQL (database-postgresql standard, migrations by drizzle-kit)."
+    }
+  ]
+}
