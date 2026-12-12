@@ -1,0 +1,27 @@
+{
+  "tech_stack": [
+    {
+      "component": "web",
+      "type": "web-ui",
+      "folder": "apps/web",
+      "stack": { "standard": "frontend-react", "architecture": "feature-folders" },
+      "standard_file": "/context/cookbook/stack/frontend-react.yaml",
+      "template": "cookbook/code_boilerplate_templates/frontend-react-vite-template",
+      "related_files_read": [],
+      "characteristics": ["AC-2", "AC-3", "AC-4", "AC-6", "AC-7"],
+      "why": "The only stack the web-ui type allows. A person views and changes their own task list in a browser (vision end state; C01 manage tasks, C02 due dates, C03 sign-in), and the vision's open platform question is kept to web only for iteration 0. React 19 function components with feature folders keep the task, due date and sign-in features independent. Vitest with an 80% coverage minimum gives the behaviour tests AC-6 needs, and the bun and vite conventions give a fast scripted build that fits the push-to-dev pipeline of AC-7. The screens show only what the API returns after sign-in (AC-2) and reload the list from it after each change (AC-4). The app is built to static files, which fit managed GCP hosting in us-central1 (project alpha-dev-80ca) for AC-5."
+    },
+    {
+      "component": "api",
+      "type": "backend-api",
+      "folder": "apps/api",
+      "stack": { "standard": "backend-ts", "architecture": "hexagonal" },
+      "standard_file": "/context/cookbook/stack/backend-ts.yaml",
+      "template": "cookbook/code_boilerplate_templates/backend-ts-hex-drizzle-template",
+      "related_files_read": [],
+      "characteristics": ["AC-1", "AC-2", "AC-3", "AC-4", "AC-5", "AC-6", "AC-7"],
+      "why": "The only stack the backend-api type allows. The API holds the rules for AC-1 (per-user isolation) and AC-2 (sign-in required on every task endpoint). The hexagonal rules keep those rules in a pure domain and application layer behind ports, so the two-user and unauthenticated tests of AC-1, AC-2 and AC-6 run without a real database or server. The Drizzle-based template gives stored relational data, so a saved change shows in the next list (AC-4), and indexed per-user queries for up to 500 tasks suit the 500 ms p95 target (AC-3). Bun with bun test and an 80% coverage minimum fit the build-failing tests of AC-6 and the 15 minute pipeline of AC-7. It runs as a container on managed GCP services in us-central1 (project alpha-dev-80ca) for the 99.5% availability of AC-5."
+    }
+  ],
+  "notes": "Neither standard file has a Related table, so no related files were read. No secret is recorded here."
+}
