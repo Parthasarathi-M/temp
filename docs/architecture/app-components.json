@@ -1,0 +1,20 @@
+{
+  "components": [
+    {
+      "name": "web",
+      "application_type": "web-ui",
+      "folder": "apps/web",
+      "purpose": "The browser screens where a signed-in user signs in, lists, adds, edits, completes and deletes tasks, and sets due dates.",
+      "reason": "FR-1 to FR-11 have a person viewing or changing tasks in a browser (the vision's web-or-mobile question stays open; FRs mention page reload).",
+      "frs": ["FR-1", "FR-2", "FR-3", "FR-4", "FR-5", "FR-6", "FR-7", "FR-8", "FR-9", "FR-10", "FR-11"]
+    },
+    {
+      "name": "api",
+      "application_type": "backend-api",
+      "folder": "apps/api",
+      "purpose": "The service that holds the task rules, stores tasks per user, verifies sign-in and refuses access to other users' tasks.",
+      "reason": "FR-1 to FR-14 need stored data, ownership rules and an API; AC-1 and AC-4 need server-side access control and durable storage.",
+      "frs": ["FR-1", "FR-2", "FR-3", "FR-4", "FR-5", "FR-6", "FR-7", "FR-8", "FR-9", "FR-10", "FR-11", "FR-12", "FR-13", "FR-14"]
+    }
+  ]
+}
