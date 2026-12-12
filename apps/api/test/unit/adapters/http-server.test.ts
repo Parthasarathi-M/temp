@@ -32,8 +32,8 @@ afterAll(async () => {
   await server.stop(true);
 });
 
-const postNote = (body: unknown): Promise<Response> =>
-  fetch(url("/notes"), {
+const postNote = (body: unknown, path = "/notes"): Promise<Response> =>
+  fetch(url(path), {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: typeof body === "string" ? body : JSON.stringify(body),
@@ -48,6 +48,18 @@ describe("HTTP adapter", () => {
     expect(degraded.status).toBe(503);
     expect(await degraded.json()).toMatchObject({ status: "degraded", checks: { database: false } });
     probe.reachable = true;
+  });
+
+  test("GET /api/health answers like GET /health", async () => {
+    probe.reachable = true;
+    const response = await fetch(url("/api/health"));
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ status: "ok" });
+  });
+
+  test("POST /api/notes creates a note", async () => {
+    const response = await postNote({ title: "Via api" }, "/api/notes");
+    expect(response.status).toBe(201);
   });
 
   test("POST /notes creates a note", async () => {
