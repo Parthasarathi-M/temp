@@ -50,6 +50,20 @@ describe("HTTP adapter", () => {
     probe.reachable = true;
   });
 
+  test("every route is also served under /api", async () => {
+    const health = await fetch(url("/api/health"));
+    expect(health.status).toBe(200);
+    expect(await health.json()).toMatchObject({ status: "ok" });
+    const created = await fetch(url("/api/notes"), {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ title: "Via api prefix" }),
+    });
+    expect(created.status).toBe(201);
+    const note = (await created.json()) as { id: string };
+    expect((await fetch(url(`/api/notes/${note.id}`))).status).toBe(200);
+  });
+
   test("POST /notes creates a note", async () => {
     const response = await postNote({ title: "Groceries" });
     expect(response.status).toBe(201);

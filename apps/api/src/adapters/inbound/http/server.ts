@@ -13,14 +13,16 @@ export interface HttpServerOptions {
   readonly hostname?: string;
 }
 
-export const startHttpServer = (deps: HttpServerDeps, options: HttpServerOptions): Server<undefined> =>
-  Bun.serve({
+// Hosting forwards the full /api/** path to this service, so every route is served under /api
+// as well; /health stays unprefixed for the Cloud Run startup probe.
+export const startHttpServer = (deps: HttpServerDeps, options: HttpServerOptions): Server<undefined> => {
+  const routes = { ...healthRoutes(deps.getHealth), ...noteRoutes(deps) };
+  const withApiPrefix = Object.fromEntries(Object.entries(routes).map(([path, route]) => [`/api${path}`, route]));
+  return Bun.serve({
     port: options.port,
     hostname: options.hostname ?? "0.0.0.0",
-    routes: {
-      ...healthRoutes(deps.getHealth),
-      ...noteRoutes(deps),
-    },
+    routes: { ...routes, ...withApiPrefix },
     fetch: () => errorResponse(404, "NOT_FOUND", "route not found"),
     error: toErrorResponse,
   });
+};
