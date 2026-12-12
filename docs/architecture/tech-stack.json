@@ -1,0 +1,18 @@
+{
+  "stacks": [
+    {
+      "component": "web",
+      "type": "web-ui",
+      "standard": "frontend-react",
+      "architecture": "feature-folders",
+      "why": "The only stack the web-ui type allows. React 19 with Vite, vitest and 80% coverage minimum supports AC-7 (a behaviour test per FR, fast build); feature folders keep task, due-date and sign-in features independent, and the thin client leaves isolation and validation to the API (AC-1, AC-2, AC-6)."
+    },
+    {
+      "component": "api",
+      "type": "backend-api",
+      "standard": "backend-ts",
+      "architecture": "hexagonal",
+      "why": "The only stack the backend-api type allows. A pure domain with ports and adapters puts tenant isolation (AC-1), authentication (AC-2) and input validation (AC-6) in testable core rules; the storage adapter behind a port supports durability (AC-4); bun test with 80% coverage and layer rules enforced by lint support AC-7; a light TypeScript service meets the p95 300 ms target (AC-3)."
+    }
+  ]
+}
