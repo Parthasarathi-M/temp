@@ -11,7 +11,7 @@ set -euo pipefail
 REPO='Parthasarathi-M/temp'
 OWNER='Parthasarathi-M'
 POOL='github'
-PROVIDER='github'
+PROVIDER='github-parthasarathi-m'
 WANTED_CONDITION="assertion.repository_owner == '$OWNER'"
 REF_MAPPING="attribute.repository_ref=assertion.repository+'@'+assertion.ref"
 CONFIG="$(cd "$(dirname "$0")" && pwd)/github-oidc.json"
