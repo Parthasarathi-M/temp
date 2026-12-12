@@ -2,30 +2,26 @@
 
 ## Problem
 
-Individuals keep personal tasks in their heads, on paper or in scattered notes. Tasks get forgotten, deadlines slip, and it is hard to see what to do next.
+People forget personal tasks when they keep them in their heads or on scraps of paper.
 
 ## Who has it
 
-Individuals who manage their own personal tasks, alone and not as a team.
+Individuals who manage their own tasks, alone.
 
 ## End state
 
-A person captures a task in seconds, organises tasks into lists with due dates and priorities, is reminded when a task is due, and sees at a glance what to do today, on any device.
+A person keeps a simple list of their own tasks, with optional due dates, and ticks them off when done.
 
 ## Success measure
 
-A person who adds tasks comes back and completes them: most active users complete at least half of the tasks they add, and return in a typical week. (Invented assumption: targets to confirm.)
+A person who adds tasks comes back and completes them. The target is not yet set.
 
 ## Out of scope
 
-- Team or shared task management and assignment.
-- Project management features such as Gantt charts and time tracking.
-- Integrations with other calendars and tools in the first release.
+- Team or shared tasks.
+- Anything beyond a basic todo list.
 
 ## Open questions
 
-- Assumption (invented, not confirmed): the product is a web application used by one person per account.
-- Assumption (invented, not confirmed): sign-in with email and password.
-- Assumption (invented, not confirmed): the success measure and its thresholds.
-- Which platforms come first: web only, or also mobile?
-- Are reminders by email, push notification, or both?
+- Which platform: web only, or also mobile?
+- What target counts as success?
