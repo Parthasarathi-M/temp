@@ -1,0 +1,22 @@
+{
+  "components": [
+    {
+      "name": "web",
+      "title": "Pers Toto web",
+      "type": "web-ui",
+      "folder": "apps/web",
+      "stack": { "standard": "frontend-react", "architecture": "feature-folders" },
+      "covers": ["FR-1", "FR-2", "FR-3", "FR-4", "FR-5", "FR-6", "FR-7"],
+      "why": "A person views and changes their tasks and signs in and out in a browser."
+    },
+    {
+      "name": "api",
+      "title": "Pers Toto API",
+      "type": "backend-api",
+      "folder": "apps/api",
+      "stack": { "standard": "backend-ts", "architecture": "hexagonal" },
+      "covers": ["FR-1", "FR-2", "FR-3", "FR-4", "FR-5", "FR-6", "FR-7", "FR-8", "FR-9"],
+      "why": "Holds the task and sign-in rules, per-user isolation, validation and stored data, served over HTTP."
+    }
+  ]
+}
