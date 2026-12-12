@@ -1,0 +1,18 @@
+{
+  "components": [
+    {
+      "name": "web",
+      "type": "web-ui",
+      "folder": "apps/web",
+      "purpose": "Screens where a signed-in person signs in and adds, lists, completes, edits, dates and deletes their own tasks.",
+      "serves": ["FR-1", "FR-2", "FR-3", "FR-4", "FR-5", "FR-6", "FR-7", "FR-8", "FR-9"]
+    },
+    {
+      "name": "api",
+      "type": "backend-api",
+      "folder": "apps/api",
+      "purpose": "Holds the task rules and stored tasks, authenticates people, and serves only a person's own tasks over HTTP.",
+      "serves": ["FR-1", "FR-2", "FR-3", "FR-4", "FR-5", "FR-6", "FR-7", "FR-8", "FR-9", "FR-10", "FR-11"]
+    }
+  ]
+}
