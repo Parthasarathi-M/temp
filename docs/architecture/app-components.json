@@ -1,0 +1,28 @@
+{
+  "components": [
+    {
+      "id": "web",
+      "name": "web",
+      "title": "Task web app",
+      "type": "web-ui",
+      "folder": "apps/web",
+      "serves": ["FR-1", "FR-2", "FR-3", "FR-4", "FR-5", "FR-6", "FR-7", "FR-8"],
+      "reason": "Every FR has a person viewing or changing tasks in a browser; the vision names web as the platform, mobile is an open question."
+    },
+    {
+      "id": "api",
+      "name": "api",
+      "title": "Task API",
+      "type": "backend-api",
+      "folder": "apps/api",
+      "serves": ["FR-1", "FR-2", "FR-3", "FR-4", "FR-5", "FR-6", "FR-7", "FR-8", "FR-9"],
+      "reason": "Tasks must be stored per person, sign-in enforced and each person kept to their own tasks (FR-8, FR-9, AC-1, AC-2, AC-3); one deployable with one data store keeps AC-7."
+    }
+  ],
+  "not_chosen": [
+    {
+      "type": "data-product",
+      "reason": "No FR needs data collected from a source system and served as tables."
+    }
+  ]
+}
