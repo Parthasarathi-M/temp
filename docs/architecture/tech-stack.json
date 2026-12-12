@@ -1,0 +1,20 @@
+{
+  "stacks": [
+    {
+      "component": "web",
+      "type": "web-ui",
+      "standard": "frontend-react",
+      "architecture": "feature-folders",
+      "folder": "apps/web",
+      "reason": "The only stack web-ui allows; React 19 with Vite and Vitest gives behaviour tests through the UI (AC-7) and a fast client for the 500 ms task actions (AC-3). Feature folders keep add, list, edit, complete and delete features independent. It makes no platform assumption beyond a browser, as the vision leaves mobile open."
+    },
+    {
+      "component": "api",
+      "type": "backend-api",
+      "standard": "backend-ts",
+      "architecture": "hexagonal",
+      "folder": "apps/api",
+      "reason": "The only stack backend-api allows; TypeScript hexagonal keeps task rules pure in the domain and storage behind ports, so data isolation (AC-1), authentication (AC-2) and due-date correctness (AC-5) are tested without I/O and durability (AC-4) is tested through the Drizzle storage adapter. bun test with 80% coverage supports AC-7."
+    }
+  ]
+}
