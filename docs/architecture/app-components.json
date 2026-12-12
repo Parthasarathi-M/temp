@@ -1,0 +1,22 @@
+{
+  "components": [
+    {
+      "name": "api",
+      "type": "backend-api",
+      "stack": { "standard": "backend-ts", "architecture": "hexagonal" },
+      "folder": "apps/api",
+      "purpose": "Holds the task rules, per-user data isolation, sign-in checks and task storage, and serves them over one HTTP API.",
+      "covers": ["FR-1", "FR-2", "FR-3", "FR-4", "FR-5", "FR-6", "FR-7", "FR-8", "FR-9"],
+      "serves": ["AC-1", "AC-2", "AC-3", "AC-4", "AC-5", "AC-6", "AC-7"]
+    },
+    {
+      "name": "web",
+      "type": "web-ui",
+      "stack": { "standard": "frontend-react", "architecture": "feature-folders" },
+      "folder": "apps/web",
+      "purpose": "The browser screens to sign in and out, and to add, list, edit, complete, delete and set due dates on tasks; usable at 360 px width.",
+      "covers": ["FR-1", "FR-2", "FR-3", "FR-4", "FR-5", "FR-6", "FR-7", "FR-8"],
+      "serves": ["AC-7"]
+    }
+  ]
+}
