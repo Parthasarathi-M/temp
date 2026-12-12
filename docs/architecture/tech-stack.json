@@ -1,0 +1,20 @@
+{
+  "components": [
+    {
+      "name": "api",
+      "type": "backend-api",
+      "stack": { "standard": "backend-ts", "architecture": "hexagonal" },
+      "reason": "backend-api allows only backend-ts with hexagonal. Hexagonal keeps the task rules and per-user isolation in a pure domain behind ports, so one HTTP API serves the web client now and a mobile client later (AC-1, AC-7) and every FR is covered by behaviour tests (AC-5). Storage sits behind a port in one adapter, so one data store keeps saved tasks durable across restarts (AC-2). A single TypeScript service on bun or node can scale to zero on GCP project alpha-dev-80ca in us-central1, which keeps idle cost near zero (AC-6) and gives fast task actions on a list of up to 500 tasks (AC-3, AC-4).",
+      "covers": ["FR-1", "FR-2", "FR-3", "FR-4", "FR-5", "FR-6", "FR-7", "FR-8", "FR-9"],
+      "serves": ["AC-1", "AC-2", "AC-3", "AC-4", "AC-5", "AC-6", "AC-7"]
+    },
+    {
+      "name": "web",
+      "type": "web-ui",
+      "stack": { "standard": "frontend-react", "architecture": "feature-folders" },
+      "reason": "web-ui allows only frontend-react with feature-folders. It is a client of the one API and holds no task rules, so a mobile client can reuse the API later (AC-7). Feature folders keep sign-in and task screens independent, which keeps the app basic and easy to test (AC-5). A Vite-built static React app is cheap to host (AC-6) and responsive at 360 px width (AC-7).",
+      "covers": ["FR-1", "FR-2", "FR-3", "FR-4", "FR-5", "FR-6", "FR-7", "FR-8"],
+      "serves": ["AC-5", "AC-6", "AC-7"]
+    }
+  ]
+}
