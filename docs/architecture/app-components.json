@@ -1,0 +1,20 @@
+{
+  "app_components": [
+    {
+      "name": "web",
+      "type": "web-ui",
+      "folder": "apps/web",
+      "stack": { "standard": "frontend-react", "architecture": "feature-folders" },
+      "covers": ["FR-1", "FR-2", "FR-3", "FR-4", "FR-5", "FR-6", "FR-7", "FR-8", "FR-9", "FR-10"],
+      "why": "A person views and changes their tasks in a browser, and signs in."
+    },
+    {
+      "name": "api",
+      "type": "backend-api",
+      "folder": "apps/api",
+      "stack": { "standard": "backend-ts", "architecture": "hexagonal" },
+      "covers": ["FR-1", "FR-2", "FR-3", "FR-4", "FR-5", "FR-6", "FR-7", "FR-8", "FR-9", "FR-10", "FR-11", "FR-12"],
+      "why": "Tasks are stored data with rules: sign-in, per-user isolation and refusal of other users' changes."
+    }
+  ]
+}
